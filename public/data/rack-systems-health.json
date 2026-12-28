@@ -1,8 +1,8 @@
 {
-  "last_attempt_at": "2026-12-27T10:57:02.615Z",
+  "last_attempt_at": "2026-12-28T12:24:42.183Z",
   "last_attempt_status": "failed",
   "last_success_at": "2026-09-28T12:08:43.906Z",
-  "consecutive_failures": 45,
-  "run_url": "https://github.com/ceekay-munshot/Schneider-Electric/actions/runs/52096025168",
+  "consecutive_failures": 46,
+  "run_url": "https://github.com/ceekay-munshot/Schneider-Electric/actions/runs/52291784247",
   "hint": "auth_failed_or_price_hidden: account_sees_no_prices(logged in; status=200 dataLayer=true probe=0/6; re-probe=0/6)"
 }
