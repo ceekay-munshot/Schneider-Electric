@@ -441,6 +441,23 @@ async function ensureSession(page, context, creds, baseline) {
     const detail = `status=${signals.status ?? '?'} dataLayer=${signals.dl ?? '?'} probe=${probe.priced}/${probe.tried}${res.ok ? '' : ` ${res.reason}`}`;
     log(`session check (attempt ${attempt}/${LOGIN_ATTEMPTS}): ${verdict} [${detail}]`);
     last = { ok: verdict !== 'no', verdict, detail };
+    if (DEBUG && probe.tried > 0 && probe.priced === 0) {
+      // Post-login evidence: is the account menu visible, or is the login form (with an error) still showing?
+      const sig = await page
+        .evaluate(() => ({
+          url: location.href,
+          title: document.title,
+          pwdVisible: !!document.querySelector('input[type=password]')?.offsetParent,
+          signInLink: /Sign In \/ Register/i.test(document.body.innerText || ''),
+          errors: [...document.querySelectorAll('[class*="error" i], [class*="alert" i], .help-block')]
+            .map((e) => (e.textContent || '').trim().slice(0, 160))
+            .filter(Boolean)
+            .slice(0, 5),
+        }))
+        .catch(() => ({}));
+      log(`post-login evidence: ${JSON.stringify(sig)}`);
+      await dumpDiagnostics(page, `graybar-debug-postlogin-${attempt}`);
+    }
     if (verdict === 'yes' && probe.tried > 0 && probe.priced === 0) {
       // Logged in, yet SKUs priced last time come back unpriced: give the price
       // service one more chance, then stop instead of enriching thousands of
